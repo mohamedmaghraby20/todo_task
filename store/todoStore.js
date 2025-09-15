@@ -5,6 +5,11 @@ const useTodoStore = create((set, get) => ({
   todos: [],
   loading: false,
   error: null,
+  isHydrated: false,
+
+  setTodos: (todos) => set({ todos, isHydrated: true }),
+  setLoading: (loading) => set({ loading }),
+  setError: (error) => set({ error }),
 
   // Fetch all todos
   fetchTodos: async () => {
@@ -69,7 +74,7 @@ const useTodoStore = create((set, get) => ({
   // Toggle todo status
   toggleTodoStatus: async (id) => {
     const todo = get().todos.find(t => t.id === id);
-    if (!todo) return;
+    if (!todo) return; 
 
     const newStatus = todo.status === 'completed' ? 'not started' : 'completed';
     await get().updateTodo({ ...todo, status: newStatus });
