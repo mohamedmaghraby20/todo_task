@@ -1,9 +1,9 @@
 
-import Header from "@/components/Header";
 import TodoList from "../components/TodoList";
-import TodoCount from "@/components/TodoCount";
 import AddTodo from "@/components/AddTodo";
 import { todoAPI } from "@/services/todo-api";
+import Navbar from "@/components/Navbar";
+import Header from "@/components/Header";
 
 export const experimental_ppr = true
 
@@ -13,9 +13,9 @@ export default async function Home() {
   const todos = res.data 
  
   return (
-      <div className="">
+      <div className="container">
+          <Navbar/>
           <Header/>
-          <TodoCount todos={todos}/>
           <AddTodo/>
           <TodoList initialTodos={todos}/>
       </div>

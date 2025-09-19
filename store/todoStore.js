@@ -43,6 +43,7 @@ const useTodoStore = create((set, get) => ({
     set({ loading: true, error: null });
     try {
       const response = await todoAPI.update(todoData);
+      console.log(response);
       set(state => ({
         todos: state.todos.map(todo => 
           todo.id === todoData.id ? response.data : todo
@@ -72,12 +73,11 @@ const useTodoStore = create((set, get) => ({
   },
 
   // Toggle todo status
-  toggleTodoStatus: async (id) => {
+  toggleTodoStatus: async (id, status) => {
     const todo = get().todos.find(t => t.id === id);
-    if (!todo) return; 
+    if (!todo || status === todo.status) return; 
 
-    const newStatus = todo.status === 'completed' ? 'not started' : 'completed';
-    await get().updateTodo({ ...todo, status: newStatus });
+    await get().updateTodo({ ...todo, status: status });
   },
 
   // Clear error

@@ -1,94 +1,105 @@
-"use client"
+"use client";
 
-import { useState } from 'react';
-import useTodoStore from '@/store/todoStore';
-import TodoForm from './TodoForm';
+/**
+ * TODOS
+ * -Check if the user changed the todo or not before sending update request (done)
+ * -Make sure to send the update after a certain time automatically in case if user forgets to click outside the input (blur event)
+ *  (debounce) with onChange event (done)
+ * -Handle description field (icon to to show/hide description with at least 1 line height) (done)
+ * -toggle todo completed
+ * -Create a status toggle component
+ */
+
+import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
+
+import useTodoStore from "@/store/todoStore";
+import { Check, CircleChevronDown, CircleChevronRight, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 const TodoItem = ({ todo }) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const { deleteTodo, toggleTodoStatus, loading } = useTodoStore();
+  const { updateTodo, deleteTodo, loading, toggleTodoStatus } = useTodoStore();
+  const [expandDescription, setExpandDescription] = useState(false);
+  const [toggleCompleted, seToggleCompleted] = useState(todo.status);
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'completed':
-        return 'bg-green-100 text-green-800';
-      case 'in progress':
-        return 'bg-yellow-100 text-yellow-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
+  const debouncedTodoUpdate = useDebouncedCallback((field, value) => {
+    if (!value.trim() || value === todo[field]) return;
+    updateTodo({ ...todo, [field]: value });
+  }, 3000);
 
   const handleDelete = async () => {
-    if (window.confirm('Are you sure you want to delete this task?')) {
+    if (window.confirm("Are you sure you want to delete this task?")) {
       await deleteTodo(todo.id);
     }
   };
 
-  const handleToggleStatus = () => {
-    toggleTodoStatus(todo.id);
+  const handleDescription = () => {
+    setExpandDescription(!expandDescription);
   };
 
-  if (isEditing) {
-    return (
-      <div className="bg-white p-4 rounded-lg shadow-sm border">
-        <TodoForm
-          todo={todo} 
-          isEditing 
-          onCancel={() => setIsEditing(false)} 
-        />
-      </div>
-    );
-  }
+  const handleToggleCompleted = async () => {
+    if (todo.status === "done") {
+      seToggleCompleted(false);
+      await toggleTodoStatus(todo.id, "not started");
+    }
+    else {
+      seToggleCompleted(true);
+      await toggleTodoStatus(todo.id, "done");
+    }
+  };
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <div className="flex items-center gap-3 mb-2">
-            <h3 className={`font-medium ${todo.status === 'completed' ? 'line-through text-gray-500' : 'text-gray-900'}`}>
-              {todo.title}
-            </h3>
-            <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(todo.status)}`}>
-              {todo.status}
-            </span>
-          </div>
-          
-          {todo.description && (
-            <p className={`text-sm mb-3 ${todo.status === 'completed' ? 'text-gray-400' : 'text-gray-600'}`}>
-              {todo.description}
-            </p>
-          )}
+    <div className="py-4 px-4 bg-[#F5F7F9] rounded-lg flex items-start gap-3">
+      {/* Mark Completed */}
+
+      {/* 1 */}
+      <button
+        onClick={handleToggleCompleted}
+        className={`rounded-sm ${toggleCompleted ? "bg-blue-500" : "bg-white border-2 border-gray-400"} p-[2px] flex items-center justify-center`}
+        title="Mark as Completed/Not Completed"
+        disabled={loading}
+      >
+        <Check className="stroke-white cursor-pointer" size={15} />
+      </button>
+
+      {/* 2 */}
+      <div className="flex-1">
+        <div className="flex items-center gap-10">
+          {/* Editable Field */}
+          <input
+            defaultValue={todo.title}
+            disabled={loading}
+            onChange={(e) => debouncedTodoUpdate("title", e.target.value)}
+            className="bg-transparent focus:outline-none basis-[70%]"
+          />
+
+          {/* Item Status */}
+          <span className="text-sm text-gray-600">{todo.status}</span>
         </div>
+
+        {expandDescription && (
+          <textarea
+            placeholder="Add a description..."
+            autoFocus
+            defaultValue={todo.description}
+            disabled={loading}
+            onChange={(e) => debouncedTodoUpdate("description", e.target.value)}
+            className="bg-transparent focus:outline-none mt-3 text-xs text-[#8D9CB8] w-[90%] p-2 rounded resize-none"
+            // rows={1}
+          />
+        )}
       </div>
 
-      <div className="flex items-center gap-2 pt-2 border-t">
-        <button
-          onClick={handleToggleStatus}
-          disabled={loading}
-          className={`px-3 py-1 text-sm rounded-md transition-colors ${
-            todo.status === 'completed'
-              ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              : 'bg-green-100 text-green-700 hover:bg-green-200'
-          }`}
-        >
-          {todo.status === 'completed' ? 'Mark Incomplete' : 'Mark Complete'}
+      {/* Actions */}
+      <div className="flex items-center gap-3">
+        <button onClick={handleDescription} disabled={loading} title="Show/Hide Description">
+          {!expandDescription ? (
+            <CircleChevronRight size={18} className="stroke-blue-400 fill-white cursor-pointer hover:stroke-blue-500" />
+          ) : (
+            <CircleChevronDown size={18} className="stroke-white fill-blue-400 cursor-pointer" />
+          )}
         </button>
-        
-        <button
-          onClick={() => setIsEditing(true)}
-          disabled={loading}
-          className="px-3 py-1 text-sm text-blue-700 bg-blue-100 rounded-md hover:bg-blue-200 transition-colors"
-        >
-          Edit
-        </button>
-        
-        <button
-          onClick={handleDelete}
-          disabled={loading}
-          className="px-3 py-1 text-sm text-red-700 bg-red-100 rounded-md hover:bg-red-200 transition-colors"
-        >
-          Delete
+        <button onClick={handleDelete} disabled={loading} title="Delete Task">
+          <Trash2 size={18} className="stroke-red-400 cursor-pointer hover:stroke-red-500" />
         </button>
       </div>
     </div>

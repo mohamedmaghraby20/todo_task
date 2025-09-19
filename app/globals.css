@@ -27,7 +27,13 @@ body {
 
 @layer utilities {
   .container {
-    @apply max-w-[80%] flex flex-col items-center justify-center m-auto;
+    @apply max-w-[80%] m-auto;
+  }
+  .section-margin {
+    @apply my-6;
+  }
+  .text-header {
+    @apply font-semibold text-gray-700
   }
 }
 
