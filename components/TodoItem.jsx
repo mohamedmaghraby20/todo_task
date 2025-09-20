@@ -6,7 +6,7 @@
  * -Make sure to send the update after a certain time automatically in case if user forgets to click outside the input (blur event)
  *  (debounce) with onChange event (done)
  * -Handle description field (icon to to show/hide description with at least 1 line height) (done)
- * -toggle todo completed
+ * -toggle todo completed (done)
  * -Create a status toggle component
  */
 
@@ -19,7 +19,7 @@ import { useState } from "react";
 const TodoItem = ({ todo }) => {
   const { updateTodo, deleteTodo, loading, toggleTodoStatus } = useTodoStore();
   const [expandDescription, setExpandDescription] = useState(false);
-  const [toggleCompleted, seToggleCompleted] = useState(todo.status);
+  const [toggleCompleted, seToggleCompleted] = useState(todo.status === "done");
 
   const debouncedTodoUpdate = useDebouncedCallback((field, value) => {
     if (!value.trim() || value === todo[field]) return;
@@ -48,13 +48,13 @@ const TodoItem = ({ todo }) => {
   };
 
   return (
-    <div className="py-4 px-4 bg-[#F5F7F9] rounded-lg flex items-start gap-3">
+    <div className="py-4 px-6 bg-[#F5F7F9] rounded-lg flex items-start gap-3">
       {/* Mark Completed */}
 
       {/* 1 */}
       <button
         onClick={handleToggleCompleted}
-        className={`rounded-sm ${toggleCompleted ? "bg-blue-500" : "bg-white border-2 border-gray-400"} p-[2px] flex items-center justify-center`}
+        className={`rounded-sm ${toggleCompleted ? "bg-blue-500" : "bg-white border-2 border-slate-400"} p-[2px] flex items-center justify-center`}
         title="Mark as Completed/Not Completed"
         disabled={loading}
       >
@@ -69,7 +69,7 @@ const TodoItem = ({ todo }) => {
             defaultValue={todo.title}
             disabled={loading}
             onChange={(e) => debouncedTodoUpdate("title", e.target.value)}
-            className="bg-transparent focus:outline-none basis-[70%]"
+            className={`bg-transparent focus:outline-none basis-[70%] ${toggleCompleted? "line-through text-gray-400": "text-slate-800"}`}
           />
 
           {/* Item Status */}
@@ -83,7 +83,7 @@ const TodoItem = ({ todo }) => {
             defaultValue={todo.description}
             disabled={loading}
             onChange={(e) => debouncedTodoUpdate("description", e.target.value)}
-            className="bg-transparent focus:outline-none mt-3 text-xs text-[#8D9CB8] w-[90%] p-2 rounded resize-none"
+            className="bg-transparent focus:outline-none mt-3 text-xs text-[#8D9CB8] w-[90%] rounded resize-none"
             // rows={1}
           />
         )}
