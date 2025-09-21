@@ -3,11 +3,17 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --todo-border: #90a1b9; 
+  --primary-text: #1d293d;
+  --secondary-text: #99a1af;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-todo-border: var(--todo-border);
+  --color-primary-text: var(--primary-text);
+  --color-secondary-text: var(--secondary-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -34,6 +40,12 @@ body {
   }
   .text-header {
     @apply font-semibold text-gray-700
+  }
+  .todo-item {
+    @apply p-4 rounded-lg flex gap-2 w-full
+  }
+  .todo-border {
+    @apply border-2 border-todo-border rounded-md
   }
 }
 

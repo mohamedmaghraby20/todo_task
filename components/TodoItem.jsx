@@ -48,7 +48,7 @@ const TodoItem = ({ todo }) => {
   };
 
  return (
-  <div className="p-4 bg-[#F5F7F9] rounded-lg flex flex-col gap-2 w-full">
+  <div className="todo-item flex-col bg-[#F5F7F9]">
 
     {/* Top row */}
     <div className="flex items-start gap-2 w-full">
@@ -57,7 +57,7 @@ const TodoItem = ({ todo }) => {
         {/* Completed Toggle */}
         <button
           onClick={handleToggleCompleted}
-          className={`mt-0.5 w-5 h-5 rounded-sm flex items-center justify-center flex-shrink-0 ${
+          className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 ${
             toggleCompleted ? "bg-blue-500" : "bg-white border-2 border-slate-400"
           }`}
           disabled={loading}
@@ -72,10 +72,10 @@ const TodoItem = ({ todo }) => {
             disabled={loading || toggleCompleted}
             onChange={(e) => debouncedTodoUpdate("title", e.target.value)}
             className={`bg-transparent focus:outline-none text-sm w-full sm:flex-1 ${
-              toggleCompleted ? "line-through text-gray-400" : "text-slate-800"
+              toggleCompleted ? "line-through text-secondary-text" : "text-primary-text"
             }`}
           />
-          <span className="text-xs sm:text-sm text-gray-600 mt-1 sm:mt-0 sm:ml-2 flex-shrink-0">{todo.status}</span>
+          {/* <span className="text-xs sm:text-sm text-gray-600 mt-1 sm:mt-0 sm:ml-2 flex-shrink-0">{todo.status}</span> */}
         </div>
       </div>
 
